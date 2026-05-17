@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Data Analytics Dashboard</title>
+    <meta name="description" content="High-caliber analytics dashboard demonstrating state management, UI layout, and data presentation.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./src/css/dashboard.css">
+</head>
+<body>
+
+    <!-- Glassmorphic Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i data-lucide="hexagon" class="logo-icon"></i>
+                <span>Nexus Analytics</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="#" class="active"><i data-lucide="layout-dashboard"></i> Overview</a></li>
+                <li><a href="#"><i data-lucide="network"></i> Network Analytics</a></li>
+                <li><a href="#"><i data-lucide="users"></i> User Insights</a></li>
+                <li><a href="#"><i data-lucide="terminal"></i> System Logs</a></li>
+            </ul>
+        </nav>
+        
+        <div class="sidebar-widget">
+            <div class="widget-header">
+                <span>Storage Cluster</span>
+                <span class="text-cyan">82%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 82%;"></div>
+            </div>
+            <div class="widget-footer">4.1 PB / 5.0 PB Used</div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="profile">
+                <img src="https://i.pravatar.cc/150?img=11" alt="Profile Picture" class="avatar">
+                <div class="profile-info">
+                    <span class="name">Admin User</span>
+                    <span class="role">System Operator</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="search-hint" id="openCommandBtn">
+                <i data-lucide="search"></i>
+                <span>Search anything...</span>
+                <kbd>Ctrl K</kbd>
+            </div>
+            
+            <div class="system-clock">
+                <i data-lucide="clock"></i>
+                <span id="liveClock">00:00:00</span>
+                <span class="uptime">UP: <span id="systemUptime">0h 0m</span></span>
+            </div>
+
+            <div class="top-actions">
+                <button class="icon-btn" id="editLayoutBtn" title="Edit Layout"><i data-lucide="layout-grid"></i></button>
+                <button class="icon-btn" id="exportDataBtn" title="Export CSV"><i data-lucide="download"></i></button>
+                <button class="icon-btn" title="Notifications"><i data-lucide="bell"></i><span class="badge"></span></button>
+                <button class="icon-btn" id="openSettingsBtn" title="Settings"><i data-lucide="settings"></i></button>
+            </div>
+        </header>
+
+        <!-- KPI Cards -->
+        <section class="kpi-strip">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <i data-lucide="zap" class="kpi-icon text-cyan"></i>
+                    <span class="kpi-label">Active Node Bandwidth</span>
+                </div>
+                <div class="kpi-value"><span id="bandwidthValue">894.2</span> <span class="kpi-unit">Gbps</span></div>
+                <div class="kpi-trend positive" id="bandwidthTrend"><i data-lucide="trending-up"></i> +12.5%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <i data-lucide="users-round" class="kpi-icon text-green"></i>
+                    <span class="kpi-label">Concurrent Users</span>
+                </div>
+                <div class="kpi-value">42,891</div>
+                <div class="kpi-trend positive"><i data-lucide="trending-up"></i> +5.2%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <i data-lucide="upload-cloud" class="kpi-icon text-cyan"></i>
+                    <span class="kpi-label">Data Ingress</span>
+                </div>
+                <div class="kpi-value">1.4 <span class="kpi-unit">PB/s</span></div>
+                <div class="kpi-trend negative"><i data-lucide="trending-down"></i> -2.1%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <i data-lucide="cpu" class="kpi-icon text-green"></i>
+                    <span class="kpi-label">Core Load</span>
+                </div>
+                <div class="kpi-value">64.8 <span class="kpi-unit">%</span></div>
+                <div class="kpi-trend positive"><i data-lucide="trending-up"></i> +1.1%</div>
+            </div>
+        </section>
+
+        <!-- Central Workspace -->
+        <section class="workspace">
+            <div class="chart-container primary-chart">
+                <div class="chart-header">
+                    <h3>System Telemetry</h3>
+                    <button id="dataToggleBtn" class="btn-primary">Toggle Dataset</button>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="analyticsCanvas"></canvas>
+                </div>
+            </div>
+            
+            <div class="bottom-grid">
+                <div class="chart-container breakdown-chart">
+                    <div class="chart-header">
+                        <h3>Traffic Distribution</h3>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="donutCanvas"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container log-table-container">
+                    <div class="chart-header">
+                        <h3>Recent System Events</h3>
+                    </div>
+                    <table class="log-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Event</th>
+                                <th>Status</th>
+                                <th>Node</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventLogBody">
+                            <tr>
+                                <td>10:42:01</td>
+                                <td>Auth Sequence</td>
+                                <td><span class="status success">SUCCESS</span></td>
+                                <td>N-01</td>
+                            </tr>
+                            <tr>
+                                <td>10:41:15</td>
+                                <td>Firewall Rule Update</td>
+                                <td><span class="status warning">PENDING</span></td>
+                                <td>N-04</td>
+                            </tr>
+                            <tr>
+                                <td>10:39:55</td>
+                                <td>Data Pipeline Sync</td>
+                                <td><span class="status success">SUCCESS</span></td>
+                                <td>N-02</td>
+                            </tr>
+                            <tr>
+                                <td>10:35:22</td>
+                                <td>Intrusion Attempt</td>
+                                <td><span class="status error">BLOCKED</span></td>
+                                <td>N-08</td>
+                            </tr>
+                            <tr>
+                                <td>10:30:00</td>
+                                <td>Routine Backup</td>
+                                <td><span class="status success">SUCCESS</span></td>
+                                <td>N-01</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Command Palette Modal -->
+    <div id="commandPaletteModal" class="modal-overlay">
+        <div class="command-palette">
+            <div class="search-input-wrapper">
+                <i data-lucide="search"></i>
+                <input type="text" id="paletteSearch" placeholder="Search for actions, pages, or data...">
+                <kbd>ESC</kbd>
+            </div>
+            <div class="palette-results">
+                <div class="result-group">
+                    <div class="group-title">Navigation</div>
+                    <a href="#" class="result-item active">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Go to Overview</span>
+                    </a>
+                    <a href="#" class="result-item">
+                        <i data-lucide="network"></i>
+                        <span>Go to Network Analytics</span>
+                    </a>
+                </div>
+                <div class="result-group">
+                    <div class="group-title">Actions</div>
+                    <a href="#" class="result-item">
+                        <i data-lucide="download"></i>
+                        <span>Export Current Report</span>
+                    </a>
+                    <a href="#" class="result-item">
+                        <i data-lucide="refresh-cw"></i>
+                        <span>Force Data Sync</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Drawer -->
+    <div id="settingsDrawer" class="settings-drawer">
+        <div class="drawer-header">
+            <h2>Preferences</h2>
+            <button id="closeSettingsBtn" class="icon-btn"><i data-lucide="x"></i></button>
+        </div>
+        <div class="drawer-content">
+            <div class="setting-item">
+                <label>Dark Mode</label>
+                <div class="toggle active"></div>
+            </div>
+            <div class="setting-item">
+                <label>Data Stream</label>
+                <div class="toggle active"></div>
+            </div>
+            <div class="setting-item">
+                <label>Compact View</label>
+                <div class="toggle"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Custom Context Menu -->
+    <div id="contextMenu" class="context-menu">
+        <div class="menu-item"><i data-lucide="refresh-cw"></i> Refresh Data</div>
+        <div class="menu-item"><i data-lucide="share-2"></i> Share Dashboard</div>
+        <div class="menu-separator"></div>
+        <div class="menu-item text-red"><i data-lucide="trash-2"></i> Clear Cache</div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./src/js/dashboard-core.js"></script>
+    <script src="./src/js/chart-engine.js"></script>
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
